@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cowabunga F1 Team | Race With The Shield</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <!-- Tailwind Config para Cores Customizadas -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cowa: {
+                            black: '#050505',
+                            dark: '#0a0a0a',
+                            green: '#1A3320',
+                            greenlight: '#2A4B3C',
+                            gold: '#D4AF37',
+                            goldlight: '#F3E5AB',
+                            orange: '#FF6600',
+                            red: '#8B0000'
+                        }
+                    },
+                    fontFamily: {
+                        orbitron: ['Orbitron', 'sans-serif'],
+                        inter: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* ===== Ocultar o cursor nativo em toda a página ===== */
+        * {
+            cursor: none !important;
+        }
+
+        body {
+            background-color: #050505;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        .font-tech {
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 0.05em;
+        }
+
+        /* ===== Estilo do Cursor Customizado ===== */
+        #custom-cursor {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 24px;
+            height: 24px;
+            background-image: url('cursor_cowabunga-removebg-preview.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            pointer-events: none;
+            z-index: 999999;
+            transform: translate(-10%, -10%);
+            transition: transform 0.15s ease-out, width 0.2s ease, height 0.2s ease;
+            filter: drop-shadow(0px 4px 8px rgba(0,0,0,0.8));
+            border-radius: 50%;
+        }
+
+        body.clicking #custom-cursor {
+            transform: translate(-10%, -10%) scale(0.8);
+        }
+
+        /* Efeito Glassmorphism Premium */
+        .glass-panel {
+            background: rgba(26, 51, 32, 0.15);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(212, 175, 55, 0.15);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+        }
+
+        /* Gradientes e Brilhos Dourados */
+        .text-gradient-gold {
+            background: linear-gradient(to right, #D4AF37, #F3E5AB, #D4AF37);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 200% auto;
+            animation: shine 5s linear infinite;
+        }
+
+        .glow-gold {
+            box-shadow: 0 0 25px rgba(212, 175, 55, 0.3);
+            transition: box-shadow 0.3s ease;
+        }
+        
+        .glow-gold:hover {
+            box-shadow: 0 0 40px rgba(212, 175, 55, 0.6);
+        }
+
+        .glow-green {
+            box-shadow: 0 0 50px rgba(26, 51, 32, 0.8);
+        }
+
+        @keyframes shine {
+            to { background-position: 200% center; }
+        }
+
+        /* Animações de Scroll (Reveal) */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.8s cubic-bezier(0.5, 0, 0, 1);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Botão Premium */
+        .btn-premium {
+            position: relative;
+            overflow: hidden;
+            border: 1px solid #D4AF37;
+            background: transparent;
+            color: #D4AF37;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-premium::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #D4AF37;
+            z-index: -1;
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.3s ease;
+        }
+        
+        .btn-premium:hover {
+            color: #050505;
+        }
+        
+        .btn-premium:hover::before {
+            transform: scaleX(1);
+        }
+
+        #webgl-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: auto;
+        }
+
+        .image-swap-container {
+            position: relative;
+            overflow: hidden;
+            border-radius: 0.75rem;
+        }
+        
+        .image-swap-container .img-primary,
+        .image-swap-container .img-secondary {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: opacity 0.6s ease-in-out, transform 0.6s ease-in-out;
+        }
+
+        .image-swap-container .img-secondary {
+            opacity: 0;
+            transform: scale(1.05);
+        }
+
+        .image-swap-container:hover .img-primary {
+            opacity: 0;
+            transform: scale(0.95);
+        }
+
+        .image-swap-container:hover .img-secondary {
+            opacity: 1;
+            transform: scale(1);
+        }
+    </style>
+</head>
+<body class="font-inter antialiased selection:bg-cowa-gold selection:text-black">
+
+    <!-- Cursor Customizado -->
+    <div id="custom-cursor"></div>
+
+    <!-- Navbar -->
+    <nav id="navbar" class="fixed w-full z-50 transition-all duration-300 py-4 glass-panel border-t-0 border-l-0 border-r-0 border-b-cowa-gold/20">
+        <div class="max-w-7xl mx-auto px-6 flex justify-between items-center">
+            <div class="flex items-center gap-3 cursor-pointer hover:opacity-80 transition">
+                <div class="w-10 h-10 rounded-full overflow-hidden border border-cowa-gold/50 glow-gold flex items-center justify-center bg-black">
+                    <img src="logo-1.jpg" alt="Logo Cowabunga" class="w-[150%] h-[150%] object-cover object-center" style="filter: drop-shadow(0 0 5px rgba(212,175,55,0.5));">
+                </div>
+                <span class="font-tech font-bold text-xl tracking-wider text-gradient-gold">COWABUNGA F1</span>
+            </div>
+            <div class="hidden md:flex gap-8 text-sm font-tech tracking-widest text-gray-300">
+                <a href="#machine" class="hover:text-cowa-gold transition-colors">A MÁQUINA</a>
+                <a href="#gear" class="hover:text-cowa-gold transition-colors">UNIFORMES & MERCH</a>
+                <a href="#team" class="hover:text-cowa-gold transition-colors">A EQUIPE</a>
+            </div>
+            <button class="md:hidden text-cowa-gold">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Hero Section com Three.js -->
+    <section id="hero" class="relative h-screen flex items-center justify-center overflow-hidden">
+        <div id="webgl-container" title="Passe o mouse para revelar a verdadeira identidade e ver o efeito molhado!"></div>
+        
+        <div class="absolute inset-0 bg-gradient-to-b from-transparent via-cowa-black/40 to-cowa-black z-0 pointer-events-none"></div>
+
+        <div class="relative z-10 text-center px-4 max-w-4xl mx-auto flex flex-col items-center pointer-events-none">
+            <h2 class="text-cowa-gold font-tech tracking-[0.3em] text-sm md:text-base mb-4 uppercase reveal">Engenharia Mutante. Performance Máxima.</h2>
+            <h1 class="font-tech font-black text-5xl md:text-7xl lg:text-8xl mb-6 leading-tight reveal" style="transition-delay: 0.1s; text-shadow: 0 10px 30px rgba(0,0,0,0.8);">
+                RACE WITH <br/>
+                <span class="text-gradient-gold">THE SHIELD</span>
+            </h1>
+            <p class="text-gray-300 text-lg md:text-xl mb-10 max-w-2xl mx-auto font-light reveal drop-shadow-lg" style="transition-delay: 0.2s;">
+                Nascidos nas sombras, banhados pela adrenalina. Apresentamos a nova era do automobilismo de elite. (Interaja com a tartaruga 3D)
+            </p>
+            <a href="#machine" class="btn-premium font-tech font-bold py-4 px-10 text-sm tracking-widest reveal inline-block pointer-events-auto" style="transition-delay: 0.3s;">
+                DESCOBRIR A MÁQUINA
+            </a>
+        </div>
+        
+        <!-- Scroll indicator -->
+        <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 z-10 animate-bounce pointer-events-none">
+            <svg class="w-6 h-6 text-cowa-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path></svg>
+        </div>
+    </section>
+
+    <!-- Section: A Máquina -->
+    <section id="machine" class="py-24 relative bg-cowa-black">
+        <div class="absolute top-0 right-0 w-[500px] h-[500px] bg-cowa-greenlight rounded-full blur-[150px] opacity-20 pointer-events-none"></div>
+        
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex flex-col lg:flex-row items-center gap-16">
+                <div class="w-full lg:w-1/2 reveal">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div class="h-[1px] w-12 bg-cowa-gold"></div>
+                        <span class="font-tech text-cowa-gold tracking-widest text-sm">CHASSIS 2026</span>
+                    </div>
+                    <h2 class="font-tech font-bold text-4xl md:text-5xl mb-6 text-white">
+                        O PREDADOR DAS PISTAS
+                    </h2>
+                    <p class="text-gray-400 text-lg mb-8 leading-relaxed">
+                        Desenhado com precisão milimétrica. O chassi "Casco-M1" combina aerodinâmica agressiva com um trem de força híbrido de última geração. Inspirado na resiliência inquebrável, cada curva do carro é otimizada para cortar o ar e dominar o asfalto.
+                    </p>
+                    
+                    <div class="grid grid-cols-2 gap-8 mt-10">
+                        <div class="glass-panel p-6 rounded-lg tilt-card border-t border-cowa-gold/30">
+                            <h4 class="font-tech text-3xl text-gradient-gold mb-1">0-100</h4>
+                            <p class="text-gray-400 text-sm tracking-wider uppercase font-tech">Em 1.8 seg</p>
+                        </div>
+                        <div class="glass-panel p-6 rounded-lg tilt-card border-t border-cowa-gold/30">
+                            <h4 class="font-tech text-3xl text-gradient-gold mb-1">1050</h4>
+                            <p class="text-gray-400 text-sm tracking-wider uppercase font-tech">Cavalos de Potência</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="w-full lg:w-2/2 reveal">
+                    <div class="image-swap-container w-full aspect-[4/3] glow-green cursor-pointer border-2 border-cowa-gold/40">
+                        <img src="image_1c73e6.jpg" alt="Cowabunga F1 Car" class="img-primary filter brightness-110 contrast-125">
+                        <img src="image_1c73c6.jpg" alt="Cowabunga F1 Shield Red" class="img-secondary">
+                        
+                        <div class="absolute bottom-4 left-4 glass-panel px-4 py-2 z-20 rounded border border-cowa-gold/20 flex items-center gap-3">
+                            <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                            <span class="font-tech text-xs text-cowa-gold tracking-widest">SISTEMAS ONLINE</span>
+                        </div>
+                    </div>
+                    <p class="text-center text-xs text-gray-500 mt-3 font-tech">Passe o cursor sobre a máquina para análise de escudos.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section: Uniformes e Itens de Torcedores (AJUSTADA) -->
+    <section id="gear" class="py-24 relative bg-cowa-dark border-t border-b border-white/5">
+        <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(#D4AF37 1px, transparent 1px); background-size: 40px 40px;"></div>
+
+        <div class="max-w-7xl mx-auto px-6 relative z-10">
+            <div class="text-center mb-16 reveal">
+                <h2 class="font-tech font-bold text-4xl md:text-5xl mb-4 text-white">UNIFORMES & MERCH</h2>
+                <p class="text-cowa-gold font-tech tracking-widest text-sm">VISTA A CARAPAÇA. FAÇA PARTE DA EQUIPE.</p>
+            </div>
+
+            <div class="flex flex-col lg:flex-row gap-8 items-stretch reveal">
+                <!-- Imagem ajustada para o macacão -->
+                <div class="w-full lg:w-1/2 image-swap-container glow-gold cursor-pointer border border-cowa-gold/20 rounded-2xl bg-black min-h-[520px] lg:min-h-[650px]">
+                    <img src="frente.png" alt="Uniformes Cowabunga" class="img-primary w-full h-full object-cover">
+                    <img src="lado4.jpg" alt="Uniformes Cowabunga" class="img-secondary w-full h-full object-cover">
+                </div>
+
+                <div class="w-full lg:w-1/2 flex flex-col gap-6">
+                    <div class="glass-panel p-8 rounded-2xl tilt-card flex-1 flex flex-col justify-center relative overflow-hidden group">
+                        <div class="absolute top-0 right-0 w-32 h-32 bg-cowa-gold/10 rounded-full blur-[40px] group-hover:bg-cowa-gold/30 transition-colors duration-500"></div>
+                        <h3 class="font-tech text-2xl text-white mb-2 z-10">MACACÃO DE CORRIDA NOMEX®</h3>
+                        <p class="text-gray-400 text-sm mb-4 z-10">
+                            Fibras ignífugas entrelaçadas com polímeros leves de última geração. Textura exclusiva de escamas aerodinâmicas para redução drástica de arrasto. A mesma armadura utilizada por nossos pilotos.
+                        </p>
+                        <div class="mt-auto z-10 flex gap-3">
+                            <span class="text-xs font-tech text-cowa-gold border border-cowa-gold/30 px-3 py-1 rounded">SPEC-A FIA APPROVED</span>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel p-8 rounded-2xl tilt-card flex-1 flex flex-col justify-center relative overflow-hidden group">
+                        <div class="absolute bottom-0 left-0 w-32 h-32 bg-cowa-greenlight/20 rounded-full blur-[40px] group-hover:bg-cowa-green/40 transition-colors duration-500"></div>
+                        <h3 class="font-tech text-2xl text-white mb-2 z-10">KIT TORCEDOR VIP</h3>
+                        <p class="text-gray-400 text-sm mb-4 z-10">
+                            Domine o paddock com a Camisa Polo Oficial e o Capacete Réplica em escala 1:1. Acabamentos em folha de ouro e textura de casco de tartaruga para os fãs mais dedicados da velocidade.
+                        </p>
+                        <div class="mt-auto z-10 flex gap-3">
+                            <span class="text-xs font-tech text-cowa-orange border border-cowa-orange/40 px-3 py-1 rounded">EDIÇÃO LIMITADA</span>
+                            <span class="text-xs font-tech text-white border border-white/20 px-3 py-1 rounded">COMPRAR AGORA</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <p class="text-center text-xs text-gray-500 mt-6 font-tech">Passe o cursor sobre os itens para visualizar os selos de autenticidade.</p>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-black py-12 border-t border-white/10 relative overflow-hidden">
+        <div class="max-w-7xl mx-auto px-6 relative z-10">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-10 md:gap-4">
+                <div class="col-span-1 md:col-span-2">
+                    <div class="flex items-center gap-3 mb-6">
+                        <img src="logo-2.png" alt="Logo" class="w-12 h-12 object-cover rounded-full border border-cowa-gold/30">
+                        <span class="font-tech font-bold text-2xl text-white">COWABUNGA <span class="text-cowa-gold">F1</span></span>
+                    </div>
+                    <p class="text-gray-500 text-sm pr-10">
+                        A equipe mais letal e inovadora do grid. Operando nos limites da física e da engenharia automotiva. #RaceWithTheShield
+                    </p>
+                </div>
+                
+                <div>
+                    <h4 class="font-tech text-white mb-4 tracking-widest text-sm">LINKS RÁPIDOS</h4>
+                    <ul class="text-gray-500 space-y-2 text-sm">
+                        <li><a href="#machine" class="hover:text-cowa-gold transition-colors">A Máquina</a></li>
+                        <li><a href="#gear" class="hover:text-cowa-gold transition-colors">Loja Oficial</a></li>
+                        <li><a href="#team" class="hover:text-cowa-gold transition-colors">Nossa História</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-tech text-white mb-4 tracking-widest text-sm">PARCEIROS</h4>
+                    <ul class="text-gray-500 space-y-2 text-sm font-tech">
+                        <li><a href="#" class="hover:text-white transition-colors">HUT AERODYNAMICS</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">BINO PIZZARIA INC.</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">PIRELLI</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bibliotecas JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <script>
+        // --- 1. LÓGICA DO CURSOR CUSTOMIZADO ---
+        const cursor = document.getElementById('custom-cursor');
+        
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+
+        document.addEventListener('mousedown', () => {
+            document.body.classList.add('clicking');
+        });
+
+        document.addEventListener('mouseup', () => {
+            document.body.classList.remove('clicking');
+        });
+
+        // --- 2. LÓGICA DO NAVBAR GLASS ---
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('bg-cowa-black/80', 'backdrop-blur-lg', 'shadow-lg');
+                navbar.classList.remove('py-4');
+                navbar.classList.add('py-2');
+            } else {
+                navbar.classList.remove('bg-cowa-black/80', 'backdrop-blur-lg', 'shadow-lg');
+                navbar.classList.add('py-4');
+                navbar.classList.remove('py-2');
+            }
+        });
+
+        // --- 3. ANIMAÇÃO DE SCROLL (REVEAL) ---
+        const revealElements = document.querySelectorAll('.reveal');
+        const revealObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.15, rootMargin: "0px 0px -50px 0px" });
+        revealElements.forEach(el => revealObserver.observe(el));
+
+        // --- 4. EFEITO 3D TILT NOS CARDS ---
+        const tiltCards = document.querySelectorAll('.tilt-card');
+        tiltCards.forEach(card => {
+            card.addEventListener('mousemove', e => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const rotateX = ((y - (rect.height / 2)) / (rect.height / 2)) * -10;
+                const rotateY = ((x - (rect.width / 2)) / (rect.width / 2)) * 10;
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
+                card.style.transition = 'none';
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+                card.style.transition = 'transform 0.5s ease';
+            });
+        });
+
+        // --- 5. ANIMAÇÃO 3D - TARTARUGAS NINJA ---
+        function initThreeJS() {
+            const container = document.getElementById('webgl-container');
+            const scene = new THREE.Scene();
+            
+            const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.set(0, 1, 8);
+
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.1;
+
+            container.appendChild(renderer.domElement);
+
+            // Iluminação
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
+            scene.add(ambientLight);
+
+            const dirLight = new THREE.DirectionalLight(0xffddaa, 2.8);
+            dirLight.position.set(8, 12, 10);
+            dirLight.castShadow = true;
+            scene.add(dirLight);
+
+            const greenLight = new THREE.PointLight(0x00ff88, 4, 30);
+            greenLight.position.set(-6, -4, 5);
+            scene.add(greenLight);
+
+            // Grupo da Tartaruga Ninja
+            const turtleGroup = new THREE.Group();
+            scene.add(turtleGroup);
+
+            // Carapaça Verde
+            const shellGeo = new THREE.SphereGeometry(2.2, 32, 32);
+            shellGeo.scale(1.3, 0.95, 1.6);
+            const shellMat = new THREE.MeshPhysicalMaterial({
+                color: 0x1A4A2E,
+                metalness: 0.3,
+                roughness: 0.6,
+                clearcoat: 0.9,
+                clearcoatRoughness: 0.1,
+                envMapIntensity: 1.8
+            });
+            const shellMesh = new THREE.Mesh(shellGeo, shellMat);
+            shellMesh.castShadow = true;
+            shellMesh.receiveShadow = true;
+            turtleGroup.add(shellMesh);
+
+            // Placas do casco
+            const plateGeo = new THREE.IcosahedronGeometry(2.05, 1);
+            plateGeo.scale(1.28, 0.92, 1.55);
+            const plateMat = new THREE.MeshPhongMaterial({
+                color: 0x0F3A22,
+                shininess: 10,
+                specular: 0x222222
+            });
+            const plates = new THREE.Mesh(plateGeo, plateMat);
+            turtleGroup.add(plates);
+
+            // Faixa Laranja na Cabeça
+            const bandGeo = new THREE.TorusGeometry(2.35, 0.22, 12, 64);
+            bandGeo.scale(1, 0.6, 1.4);
+            const bandMat = new THREE.MeshPhongMaterial({
+                color: 0xFF6600,
+                shininess: 30,
+                specular: 0xffffff
+            });
+            const band = new THREE.Mesh(bandGeo, bandMat);
+            band.rotation.x = Math.PI / 2;
+            turtleGroup.add(band);
+
+            // Katana
+            const katanaGroup = new THREE.Group();
+            const bladeGeo = new THREE.BoxGeometry(0.08, 0.08, 3.2);
+            const bladeMat = new THREE.MeshPhongMaterial({ color: 0xcccccc, shininess: 100 });
+            const blade = new THREE.Mesh(bladeGeo, bladeMat);
+            blade.position.set(2.8, 0.6, 0);
+            blade.rotation.set(0.8, 0, 0.4);
+            katanaGroup.add(blade);
+
+            const handleMat = new THREE.MeshPhongMaterial({ color: 0x331100 });
+            const handle = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 0.6), handleMat);
+            handle.position.set(1.4, 0.6, 0);
+            handle.rotation.set(0.8, 0, 0.4);
+            katanaGroup.add(handle);
+            turtleGroup.add(katanaGroup);
+
+            // Partículas (energia mutante)
+            const particlesGeo = new THREE.BufferGeometry();
+            const particlesCount = 400;
+            const posArray = new Float32Array(particlesCount * 3);
+            for(let i = 0; i < particlesCount * 3; i++) {
+                posArray[i] = (Math.random() - 0.5) * 20;
+            }
+            particlesGeo.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+            
+            const particlesMat = new THREE.PointsMaterial({
+                size: 0.06,
+                color: 0x22ff99,
+                transparent: true,
+                opacity: 0.7,
+                blending: THREE.AdditiveBlending
+            });
+            const particles = new THREE.Points(particlesGeo, particlesMat);
+            scene.add(particles);
+
+            // Raycaster para hover
+            const raycaster = new THREE.Raycaster();
+            const mouse = new THREE.Vector2();
+            let isHovered = false;
+
+            window.addEventListener('mousemove', (event) => {
+                mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+                mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+            });
+
+            const clock = new THREE.Clock();
+
+            function animate() {
+                requestAnimationFrame(animate);
+                const time = clock.getElapsedTime();
+
+                turtleGroup.rotation.y = time * 0.15;
+                turtleGroup.position.y = Math.sin(time * 1.8) * 0.18;
+
+                katanaGroup.rotation.z = Math.sin(time * 4) * 0.08;
+
+                particles.rotation.y = time * 0.03;
+                particles.position.y = Math.sin(time * 0.4) * 0.6;
+
+                // Hover
+                raycaster.setFromCamera(mouse, camera);
+                const intersects = raycaster.intersectObject(shellMesh);
+                isHovered = intersects.length > 0;
+
+                if (isHovered) {
+                    shellMat.color.setHex(0x00cc66);
+                    greenLight.intensity = 6;
+                    document.getElementById('custom-cursor').style.transform = 'translate(-10%, -10%) scale(1.4)';
+                } else {
+                    shellMat.color.setHex(0x1A4A2E);
+                    greenLight.intensity = 4;
+                    document.getElementById('custom-cursor').style.transform = 'translate(-10%, -10%) scale(1)';
+                }
+
+                renderer.render(scene, camera);
+            }
+
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+
+            animate();
+        }
+
+        window.onload = function() {
+            initThreeJS();
+        };
+    </script>
+</body>
+</html>
